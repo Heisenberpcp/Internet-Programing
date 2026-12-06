@@ -1,22 +1,22 @@
-# Week 4 practice: Vue components and reactivity
+# Week 6 practice: a REST API with NestJS
 
-Campus Events, the reference app we build together in practice sessions.
-This week it runs on hard-coded data (`src/data/events.ts`).
+The Campus Events API. Data is kept in memory this week (it resets when the server restarts);
+week 7 moves it to PostgreSQL.
 
 Requires Node 24 LTS (npm 11).
 
 ```bash
 npm install
-npm run dev     # open http://localhost:5173
-npm test        # component tests (Vitest + Vue Test Utils)
-npm run check   # type-check .ts and .vue files
+npm run start:dev    # http://localhost:3000, restarts when you save
+npm test             # unit tests (services): 8 tests
+npm run test:e2e     # HTTP tests (status codes, validation): 13 tests
 ```
 
-Work through the TODOs in this order:
+Read `docs/api-contract.md` first: it is the specification the tests check.
 
-1. `src/components/EventCard.vue`: props, emits, computed, v-if, class and attribute bindings
-2. `src/components/EventList.vue`: v-model, computed filtering, v-for with keys, passing events up
-3. `src/App.vue`: state that changes when you book; bonus: watch + localStorage
+- **A** `src/events/dto/create-event.dto.ts`: validation rules
+- **B** `src/events/events.service.ts` and `events.controller.ts`: create, update, delete
+- **C** `src/bookings/`: booking rules, including 409 when there are not enough seats
 
-You are done when `npm test` passes (15 tests) and `npm run check` shows no errors.
-The last App test ("keeps my bookings after a reload") is the bonus.
+`requests.http` has ready-made requests for the VS Code REST Client extension.
+You are done when both test commands pass and `npm run build` shows no errors.
