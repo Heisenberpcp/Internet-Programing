@@ -3,43 +3,31 @@ import { computed } from "vue";
 import type { CampusEvent } from "../types";
 import { formatDate, seatsLeft } from "../format";
 
-// TODO 1: declare a prop `event` of type CampusEvent (defineProps)
 const props = defineProps<{
   event: CampusEvent;
 }>();
 
-// TODO 2: declare an event `book` that sends the event id (defineEmits)
 const emit = defineEmits<{
   (e: "book", id: number): void;
 }>();
 
-// TODO 3: computed values
-//   left       -> seats left (use seatsLeft)
-//   isFull     -> no seat left
 const left = computed(() => seatsLeft(props.event));
 const isFull = computed(() => left.value === 0);
-const almostFull = computed(() => left.value > 0 && left.value < 5);
+const almostFull = computed(() => left.value > 0 && left.value <= 5);
 </script>
 
 <template>
-  <!-- TODO 4: replace the hard-coded text with the event's data (use formatDate) -->
-  <p>{{ formatDate(event.startsAt) }}</p>
-
-  <!-- TODO 5: add the class "full" on <article> when the event is full -->
   <article class="card" :class="{ full: isFull }">
-    <p class="category">workshop</p>
+    <p class="category">{{ event.category }}</p>
     <h2>{{ event.title }}</h2>
+    <p>{{ formatDate(event.startsAt) }}</p>
     <p class="meta">{{ event.location }}</p>
 
-    <!-- TODO 6: when full, show only <p class="badge">Full</p>.
-         Otherwise show "N seats left" ("1 seat left" for one seat),
-         with the class "warn" when almost full. Use v-if / v-else. -->
     <p v-if="isFull" class="badge">Full</p>
     <p v-else class="seats" :class="{ warn: almostFull }">
       {{ left }} seat{{ left !== 1 ? "s" : "" }} left
     </p>
 
-    <!-- TODO 7: disable the button when full; on click, emit "book" with the event id -->
     <button :disabled="isFull" @click="emit('book', event.id)">
       Book a seat
     </button>

@@ -4,33 +4,27 @@ import type { CampusEvent, Category } from "../types";
 import EventCard from "./EventCard.vue";
 
 const props = defineProps<{ events: CampusEvent[] }>();
-// TODO 1: declare a "book" event (same as EventCard) so the list can pass it up
 const emit = defineEmits<{
   (e: "book", id: number): void;
 }>();
-// TODO 2: two refs for the filters
-//   search   -> the text typed in the search box
-//   category -> Category | "all", starts at "all"
 const search = ref("");
 const category = ref<Category | "all">("all");
 
-// TODO 3: a computed `visible` list:
-//   - keep events of the selected category (or all)
-//   - keep events whose title OR location contains the search text, ignoring case
-  const visible = computed(() => {
-    return props.events.filter((event) => {
-      const matchesCategory = category.value === "all" || event.category === category.value;
-      const matchesSearch = event.title.toLowerCase().includes(search.value.toLowerCase()) ||
-                            event.location.toLowerCase().includes(search.value.toLowerCase());
-      return matchesCategory && matchesSearch;
-    });
+const visible = computed(() => {
+  const query = search.value.toLowerCase();
+  return props.events.filter((event) => {
+    const matchesCategory = category.value === "all" || event.category === category.value;
+    const matchesSearch =
+      event.title.toLowerCase().includes(query) ||
+      event.location.toLowerCase().includes(query);
+    return matchesCategory && matchesSearch;
   });
+});
 </script>
 
 <template>
   <section>
     <div class="filters">
-      <!-- TODO 4: bind the input and the select to your refs with v-model -->
       <input type="search" placeholder="Search title or location" aria-label="Search" v-model="search" />
       <select aria-label="Category" v-model="category">
         <option value="all">All categories</option>
@@ -41,20 +35,16 @@ const category = ref<Category | "all">("all");
       </select>
     </div>
 
-    <!-- TODO 5: show "<visible count> of <total> events" -->
     <p class="count">{{ visible.length }} of {{ props.events.length }} events</p>
 
-    <!-- TODO 6: render one EventCard per visible event (v-for with a :key),
-         pass the event as a prop and pass its "book" event up.
-         When nothing is visible, show the empty message instead (v-if / v-else). 
-         -->
-  <div class="grid" v-if="visible.length > 0"> >
+    <div v-if="visible.length > 0" class="grid">
       <EventCard
         v-for="event in visible"
         :key="event.id"
         :event="event"
         @book="emit('book', $event)"
-      /></div>
+      />
+    </div>
     <p class="empty" v-else>No events match your search.</p>
   </section>
 </template>

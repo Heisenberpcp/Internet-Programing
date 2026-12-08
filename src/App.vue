@@ -3,50 +3,66 @@ import { computed, ref, watch } from "vue";
 import EventList from "./components/EventList.vue";
 import { initialEvents } from "./data/events";
 import type { CampusEvent } from "./types";
-import EventCard from "./components/EventCard.vue";
 
 // A reactive copy of the hard-coded events
 const events = ref<CampusEvent[]>(initialEvents.map((e) => ({ ...e })));
 
-// TODO 1: a ref `myBookings` holding the ids of the events I booked (one entry per seat)
 const myBookings = ref<number[]>([]);
-// TODO 2: a computed `bookingCount`
 const bookingCount = computed(() => myBookings.value.length);
 
-// TODO 3: onBook(id): find the event; if it still has a seat,
-//         increase its `booked` and add the id to myBookings
 function onBook(id: number) {
   const event = events.value.find((event) => event.id === id);
 
-  if (!event || event.booked >= event.capacity) return;
+  if (!event || event.booked >= event.capacity) {
+    return;
+  }
 
   event.booked += 1;
   myBookings.value.push(id);
 }
 
-// TODO 4 (bonus): keep my bookings after a page reload
-//   - watch myBookings and save it to localStorage (JSON.stringify)
-//   - read it back when the app starts, and add those seats to `booked`
+const savedBookings = window.localStorage.getItem("myBookings");
+if (savedBookings) {
+  try {
+    const parsed: unknown = JSON.parse(savedBookings);
+    if (!Array.isArray(parsed)) {
+      throw new TypeError("Saved bookings must be an array of event IDs.");
+    }
+
+    const ids: number[] = [];
+    for (const value of parsed) {
+      if (typeof value !== "number" || !Number.isInteger(value)) {
+        throw new TypeError("Saved bookings must be an array of event IDs.");
+      }
+      ids.push(value);
+    }
+
+    for (const id of ids) {
+      const event = events.value.find((event) => event.id === id);
+      if (event && event.booked < event.capacity) {
+        event.booked += 1;
+        myBookings.value.push(id);
+      }
+    }
+  } catch (error) {
+    console.warn("Could not restore saved bookings:", error);
+    myBookings.value = [];
+  }
+}
+
 watch(
   myBookings,
   (newBookings) => {
-    localStorage.setItem("myBookings", JSON.stringify(newBookings));
+    window.localStorage.setItem("myBookings", JSON.stringify(newBookings));
   },
   { deep: true },
 );
-
-// Read bookings from localStorage on app start
-const savedBookings = localStorage.getItem("myBookings");
-if (savedBookings) {
-  myBookings.value = JSON.parse(savedBookings);
-}
 </script>
 
 <template>
   <main>
     <header>
       <h1>Campus Events</h1>
-      <!-- TODO 5: show the real count ("1 seat" / "N seats") -->
       <p class="mine">You have booked {{ bookingCount }} seat{{ bookingCount === 1 ? "" : "s" }}.</p>
     </header>
     <EventList :events="events" @book="onBook" />
